@@ -1280,7 +1280,7 @@ jobs:
         id: docker-meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/kpa-clawbot/corescope
+          images: ghcr.io/${{ github.repository_owner }}/corescope
           tags: |
             type=semver,pattern=v{{version}}
             type=semver,pattern=v{{major}}.{{minor}}
@@ -1404,7 +1404,8 @@ jobs:
   # ───────────────────────────────────────────────────────────────
   publish:
     name: "📝 Publish Badges & Summary"
-    if: github.event_name == 'push'
+    # Upstream only: a fork would grow a second branch for badges it does not show.
+    if: github.event_name == 'push' && github.repository_owner == 'Kpa-clawbot'
     # Was needs: [deploy]. The badges are built from the go-test and e2e-test
     # artifacts and never needed the deploy step; depending on it meant the
     # coverage badges stopped updating whenever the self-hosted runner was
