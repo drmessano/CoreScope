@@ -113,6 +113,9 @@ func Apply(rw *sql.DB, logf Logger) error {
 	if err := ensureTransmissionsLastSeenColumn(rw, logf); err != nil {
 		return fmt.Errorf("ensure transmissions.last_seen: %w", err)
 	}
+	if err := ensureTimeSyncColumns(rw, logf); err != nil {
+		return fmt.Errorf("ensure nodes time sync columns: %w", err)
+	}
 	if err := ensureAdvertEvidence(rw); err != nil {
 		return fmt.Errorf("ensure advert route evidence: %w", err)
 	}
@@ -192,6 +195,11 @@ func AssertReady(ro *sql.DB) error {
 	mustCol("nodes", "configured_scope")
 	mustCol("inactive_nodes", "configured_scope")
 	mustCol("observations", "raw_hex")
+	// Time sync: the stratum a node advertises (feat1).
+	mustCol("nodes", "time_stratum")
+	mustCol("nodes", "time_advert_at")
+	mustCol("inactive_nodes", "time_stratum")
+	mustCol("inactive_nodes", "time_advert_at")
 	// Multi-byte capability cache (#1324 follow-up; PR #903 surface).
 	// Owned by ingestor — server reads these for O(1) /api/nodes
 	// enrichment, ingestor's RunMultibyteCapPersist is the only writer.
@@ -805,6 +813,30 @@ func ensureTransmissionsLastSeenColumn(rw *sql.DB, logf Logger) error {
 	// PREFLIGHT: async=false reason="DROP INDEX is metadata-only in SQLite (no row scan, no rewrite); safe inline at any DB size"
 	if _, err := rw.Exec(`DROP INDEX IF EXISTS idx_tx_last_seen`); err != nil {
 		return fmt.Errorf("drop legacy idx_tx_last_seen: %w", err)
+	}
+	return nil
+}
+
+// ensureTimeSyncColumns adds time_stratum (NULL unless the node's newest advert
+// offers time) and time_advert_at (that advert's timestamp) to nodes and
+// inactive_nodes. Both tables get them in the same order: retention copies rows
+// with INSERT ... SELECT *.
+func ensureTimeSyncColumns(rw *sql.DB, logf Logger) error {
+	columns := []struct{ name, sqlType string }{{"time_stratum", "INTEGER"}, {"time_advert_at", "TEXT"}}
+	for _, table := range []string{"nodes", "inactive_nodes"} {
+		for _, c := range columns {
+			has, err := TableHasColumn(rw, table, c.name)
+			if err != nil {
+				return fmt.Errorf("inspect %s.%s: %w", table, c.name, err)
+			}
+			if has {
+				continue
+			}
+			if _, err := rw.Exec(fmt.Sprintf(`ALTER TABLE %s ADD COLUMN %s %s DEFAULT NULL`, table, c.name, c.sqlType)); err != nil {
+				return fmt.Errorf("alter %s add %s: %w", table, c.name, err)
+			}
+			logf("[dbschema] added %s column to %s", c.name, table)
+		}
 	}
 	return nil
 }

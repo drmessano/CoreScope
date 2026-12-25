@@ -208,6 +208,7 @@ func routeDescriptions() map[string]routeMeta {
 			QueryParams: []paramMeta{
 				{Name: "role", Description: "Filter by node role", Type: "string"},
 				{Name: "status", Description: "Filter by status (active/stale/offline)", Type: "string"},
+				{Name: "time", Description: "Time sync nodes only: source (stratum 1), relay (stratum 2 and up) or any. Such nodes carry time_stratum and time_advert_at.", Type: "string"},
 			}},
 		"GET /api/nodes/resolve": {
 			Summary: "Resolve a node prefix", Tag: "nodes", Response: schemaRef("NodeResolveResponse"),

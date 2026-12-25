@@ -274,6 +274,9 @@ func (db *DB) nodeSelectCols() string {
 	if db.hasConfiguredScope {
 		cols += ", configured_scope, configured_scope_at"
 	}
+	if db.hasTimeSyncCols {
+		cols += ", time_stratum, time_advert_at"
+	}
 	return cols
 }
 
@@ -328,6 +331,8 @@ func (db *DB) scanNodeRow(rows *sql.Rows) map[string]interface{} {
 	var foreign sql.NullInt64
 	var defaultScope sql.NullString
 	var configuredScope, configuredScopeAt sql.NullString
+	var timeStratum sql.NullInt64
+	var timeAdvertAt sql.NullString
 
 	scanArgs := []interface{}{&pk, &name, &role, &lat, &lon, &lastSeen, &firstSeen, &advertCount, &batteryMv, &temperatureC, &foreign}
 	if db.hasDefaultScope {
@@ -335,6 +340,9 @@ func (db *DB) scanNodeRow(rows *sql.Rows) map[string]interface{} {
 	}
 	if db.hasConfiguredScope {
 		scanArgs = append(scanArgs, &configuredScope, &configuredScopeAt)
+	}
+	if db.hasTimeSyncCols {
+		scanArgs = append(scanArgs, &timeStratum, &timeAdvertAt)
 	}
 	if err := rows.Scan(scanArgs...); err != nil {
 		return nil
@@ -370,6 +378,11 @@ func (db *DB) scanNodeRow(rows *sql.Rows) map[string]interface{} {
 	if db.hasConfiguredScope {
 		m["configured_scope"] = nullStr(configuredScope)
 		m["configured_scope_at"] = nullStr(configuredScopeAt)
+	}
+	// Present only on nodes that offer time.
+	if timeStratum.Valid {
+		m["time_stratum"] = int(timeStratum.Int64)
+		m["time_advert_at"] = nullStr(timeAdvertAt)
 	}
 	return m
 }
