@@ -1660,6 +1660,7 @@ func (s *Server) buildNodesResponse(r *http.Request) (NodeListResponse, error) {
 		Limit: limit, Offset: offset,
 		Role: q.Get("role"), Search: q.Get("search"), Before: q.Get("before"),
 		LastHeard: q.Get("lastHeard"), SortBy: q.Get("sortBy"), Region: q.Get("region"),
+		Time: q.Get("time"),
 	}
 	// #2101: resolve the region from the store's in-memory adverts. The SQL
 	// region subquery scans every advert's observations and saturated the

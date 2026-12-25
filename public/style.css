@@ -1556,6 +1556,11 @@ body.scroll-locked { overflow: hidden; }
   background: var(--accent-bg);
   font-size: 10px;
 }
+.time-badge {
+  color: var(--text);
+  background: var(--accent-bg);
+  font-size: 10px;
+}
 .pubkey-prefix-badge {
   background:var(--nav-bg);
   color:var(--nav-text);

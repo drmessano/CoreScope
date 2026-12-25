@@ -58,6 +58,7 @@ type DB struct {
 	hasConfiguredScope      bool   // nodes.configured_scope column exists (#1865)
 	hasDeclaredRegionsTable bool   // node_declared_regions table exists at startup (#1975); read via declaredRegionsTablePresent
 	hasMultibyteSupCols     bool   // nodes/inactive_nodes have multibyte_sup/multibyte_evidence (#903)
+	hasTimeSyncCols         bool   // nodes has time_stratum/time_advert_at
 	hasLastSeen             bool   // transmissions.last_seen column exists (#1690)
 
 	// declaredRegionsTableLate latches true once node_declared_regions is found
@@ -308,6 +309,7 @@ func (db *DB) detectSchema(ctx context.Context, q rowQuerier) error {
 	db.hasDefaultScope = nodes["default_scope"]
 	db.hasMultibyteSupCols = nodes["multibyte_sup"]
 	db.hasConfiguredScope = nodes["configured_scope"]
+	db.hasTimeSyncCols = nodes["time_stratum"] && nodes["time_advert_at"]
 
 	// #1975: an optional second confirmed-scope source. Absent on a stock
 	// install, so schemaColumns returns nothing and the flag stays false;
@@ -1159,6 +1161,8 @@ type NodeQuery struct {
 	SortBy        string
 	Region        string
 	RegionPubkeys []string
+	// Time filters on time sync: "source" (stratum 1), "relay" (2+) or "any".
+	Time string
 }
 
 // GetNodes returns filtered, paginated node list.
@@ -1238,6 +1242,10 @@ func (db *DB) GetNodes(nq NodeQuery) ([]map[string]interface{}, int, map[string]
 			where = append(where, "public_key IN (SELECT value FROM json_each(?))")
 			args = append(args, string(keysJSON))
 		}
+	}
+
+	if clause := timeSyncClause(nq.Time, db.hasTimeSyncCols); clause != "" {
+		where = append(where, clause)
 	}
 
 	w := ""

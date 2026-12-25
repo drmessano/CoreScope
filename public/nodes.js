@@ -17,6 +17,7 @@
   let counts = {};
   let selectedKey = null;
   let activeTab = 'all';
+  let timeOnly = false;
   let search = '';
   // Sort state: column + direction, persisted to localStorage
   // Managed by TableSort utility (public/table-sort.js) when DOM is available,
@@ -594,10 +595,19 @@
     });
   }
 
+  // Time sync: the stratum a node advertises. 1 has its own time source, higher relays one.
+  function renderTimeBadge(n) {
+    const stratum = Number(n.time_stratum);
+    if (!stratum) return '';
+    const label = stratum === 1 ? 'Time source' : 'Time relay';
+    return ` <span class="badge time-badge" title="Advertises time, stratum ${stratum}">${label} · ${stratum}</span>`;
+  }
+
   function renderNodeBadges(n, roleColor) {
     // Returns HTML for: role badge, hash prefix badge, hash inconsistency link, status label
     const info = getStatusInfo(n);
     let html = renderRoleBadge(n.role, roleColor);
+    html += renderTimeBadge(n);
     if (n.hash_size) {
       html += ` <span class="badge pubkey-prefix-badge">${n.public_key.slice(0, n.hash_size * 2).toUpperCase()}</span>`;
     }
@@ -1777,6 +1787,7 @@
       if (statusFilter !== 'all') {
         filtered = filtered.filter(n => getNodeStatus(n) === statusFilter); // #1598
       }
+      if (timeOnly) filtered = filtered.filter(n => n.time_stratum);
       // #1845: counts are taken BEFORE the silence filter is applied, so the
       // dropdown keeps showing what each other window would select instead of
       // collapsing to the one already chosen.
@@ -1863,6 +1874,9 @@
             <button class="btn ${statusFilter==='active'?'active':''}" data-status="active">Active</button>
             <button class="btn ${statusFilter==='stale'?'active':''}" data-status="stale">Stale</button>
           </div>
+          <div class="filter-group">
+            <button class="btn ${timeOnly?'active':''}" id="nodeTimeFilter" aria-pressed="${timeOnly}" title="Only nodes that advertise time">Time nodes</button>
+          </div>
           <select id="nodeLastHeard" aria-label="Filter by last heard time">
             <option value="">Last Heard: Any</option>
             <option value="1h" ${lastHeard==='1h'?'selected':''}>1 hour</option>
@@ -1934,6 +1948,14 @@
         const qs = params.toString();
         history.replaceState(null, '', base + (qs ? '?' + qs : ''));
       } catch (err) { /* URL sync is a convenience; never block the filter on it */ }
+      loadNodes();
+    });
+
+    const timeBtn = document.getElementById('nodeTimeFilter');
+    if (timeBtn) timeBtn.addEventListener('click', () => {
+      timeOnly = !timeOnly;
+      timeBtn.classList.toggle('active', timeOnly);
+      timeBtn.setAttribute('aria-pressed', String(timeOnly));
       loadNodes();
     });
 
@@ -2099,7 +2121,7 @@
       return `<tr data-key="${n.public_key}" data-action="select" data-value="${n.public_key}" tabindex="0" role="row" class="${selectedKey === n.public_key ? 'selected' : ''}${isClaimed ? ' claimed-row' : ''}">
         <td>${favStar(n.public_key, 'node-fav')}${isClaimed ? '<span class="claimed-badge" title="My Mesh"><svg class="ph-icon" aria-hidden="true"><use href="/icons/phosphor-sprite.svg#ph-star-fill"/></svg></span> ' : ''}<strong>${escapeHtml(n.name || '(unnamed)')}</strong>${dupNameBadge(n.name, n.public_key, dupMap)}${skewBadgeHtml}${RfParams.deviationBadge(rfFor(n), rfDev(n))}</td>
         <td class="mono col-pubkey">${truncate(n.public_key, 16)}</td>
-        <td>${renderRoleBadge(n.role, roleColor)}</td>
+        <td>${renderRoleBadge(n.role, roleColor)}${renderTimeBadge(n)}</td>
         <td style="font-family:var(--mono);font-size:12px">${n.default_scope ? escapeHtml(n.default_scope) : ''}</td>
         <td class="${lastSeenClass}"${nodeTimeAttr(lastSeenTime)}>${renderNodeTimestampHtml(lastSeenTime)}</td>
         <td${nodeTimeAttr(n.first_seen)}>${n.first_seen ? renderNodeTimestampHtml(n.first_seen) : '<span class="text-muted">—</span>'}</td>

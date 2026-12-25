@@ -1287,6 +1287,9 @@ func handleMessage(store *Store, tag string, source MQTTSource, m mqtt.Message, 
 			if err := store.UpsertNode(decoded.Payload.PubKey, decoded.Payload.Name, role, decoded.Payload.Lat, decoded.Payload.Lon, pktData.Timestamp); err != nil {
 				log.Printf("MQTT [%s] node upsert error: %v", tag, err)
 			}
+			if err := store.SetNodeTimeStratum(decoded.Payload.PubKey, decoded.Payload.Feat1, pktData.Timestamp); err != nil {
+				log.Printf("MQTT [%s] node time stratum error: %v", tag, err)
+			}
 			if foreign {
 				if err := store.MarkNodeForeign(decoded.Payload.PubKey); err != nil {
 					log.Printf("MQTT [%s] mark foreign error: %v", tag, err)

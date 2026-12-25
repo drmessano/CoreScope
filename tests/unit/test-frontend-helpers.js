@@ -545,6 +545,14 @@ console.log('\n=== nodes.js: getStatusTooltip / getStatusInfo (extracted) ===');
       const html = ex.renderNodeBadges({ role: 'repeater', public_key: 'abcdef1234', hash_size: 2, last_heard: new Date().toISOString() }, '#ff0000');
       assert.ok(html.includes('path byte of its adverts') && !html.includes('Feat'), html);
     });
+    test('renderNodeBadges marks time sources and relays', () => {
+      const base = { role: 'repeater', public_key: 'abcdef1234', last_heard: new Date().toISOString() };
+      const badges = (extra) => ex.renderNodeBadges(Object.assign({}, base, extra), '#ff0000');
+      assert.ok(badges({ time_stratum: 1 }).includes('Time source · 1'));
+      assert.ok(badges({ time_stratum: 3 }).includes('Time relay · 3'));
+      assert.ok(!badges({}).includes('time-badge'));
+    });
+
     test('renderNodeBadges includes role', () => {
       const html = ex.renderNodeBadges({ role: 'repeater', public_key: 'abcdef1234', last_heard: new Date().toISOString() }, '#ff0000');
       assert.ok(html.includes('repeater'));
