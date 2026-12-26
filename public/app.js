@@ -1409,7 +1409,7 @@ function routeTitle(page, param) {
   if (id && (page === 'packets' || page === 'packet-detail')) return 'Packet ' + id;
   if (page === 'observer-detail') return 'Observer ' + id;
   const names = {
-    home: '', packets: 'Packets', nodes: 'Nodes', map: 'Map', live: 'Live',
+    home: '', packets: 'Packets', nodes: 'Nodes', timesync: 'Time Sync', map: 'Map', live: 'Live',
     channels: 'Channels', observers: 'Observers', analytics: 'Analytics',
     'scope-audit': 'Scope Audit', perf: 'Performance', 'audio-lab': 'Audio Lab',
     'tools-landing': 'Tools', traces: 'Packet Trace', 'path-inspector': 'Path Inspector', planner: 'Repeater Planner',

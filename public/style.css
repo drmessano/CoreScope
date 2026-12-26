@@ -6404,3 +6404,21 @@ body.embed #app.app-fixed {
 @media (min-width: 641px) {
   .live-page .leaflet-bottom.leaflet-left { left: 384px; }
 }
+
+/* === Time Sync page === */
+.ts-cards { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.ts-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; background: var(--card-bg); min-width: 130px; }
+.ts-value { font-size: 22px; font-weight: 700; }
+.ts-label { font-size: 12px; color: var(--text-muted); }
+.ts-table { overflow-x: auto; }
+.ts-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ts-filters input, .ts-filters select { height: 34px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 13px; background: var(--input-bg); color: var(--text); }
+.ts-filters input { width: 220px; }
+@media (max-width: 640px) { .ts-filters > * { width: 100%; } .ts-filters input { width: 100%; } }
+.ts-table .data-table td { max-width: none; overflow: visible; padding: 6px; }
+.ts-table .data-table th button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; cursor: pointer; }
+.ts-key { white-space: nowrap; }
+.ts-key code { display: inline-block; width: 22ch; white-space: normal; word-break: break-all; vertical-align: middle; user-select: all; }
+.ts-empty { padding: 30px; text-align: center; }
+.ts-note { font-size: 12px; margin-top: 10px; }
+.ts-error { color: var(--status-red); margin-bottom: 8px; }

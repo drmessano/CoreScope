@@ -71,6 +71,7 @@ node tests/unit/test-throttled-refresher.js
 node tests/unit/test-map-node-load-order.js
 node tests/unit/test-fluid-scaffolding.js
 node tests/unit/test-frontend-helpers.js
+node tests/unit/test-timesync.js
 node tests/unit/test-tools-landing-planner.js
 node tests/unit/test-geofilter-draft.js
 node tests/unit/test-hash-color.js
