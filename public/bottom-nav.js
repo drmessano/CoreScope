@@ -74,6 +74,7 @@
   // hamburger is hidden at that breakpoint -- see bottom-nav.css).
   var MORE_ROUTES = [
     { route: 'nodes',     hash: '#/nodes',     label: 'Nodes',     ph: 'monitor' },
+    { route: 'timesync',  hash: '#/timesync',  label: 'Time Sync', ph: 'monitor' },
     { route: 'tools',     hash: '#/tools',     label: 'Tools',     ph: 'wrench' },
     { route: 'observers', hash: '#/observers', label: 'Observers', ph: 'eye' },
     { route: 'analytics', hash: '#/analytics', label: 'Analytics', ph: 'chart-bar' },
